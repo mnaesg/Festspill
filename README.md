@@ -1,4 +1,4 @@
-# Juleøl-OL 🍺🎄
+# Julestress 🎄😰
 
 Et partyspill for mobil. Deltakerne scanner en QR-kode på TV-en, venter i
 lobbyen til verten trykker start, og etter en nedtelling fra 10 kappes alle
@@ -127,7 +127,7 @@ tjue) personer er ingen sak.
 ### 1. Firebase
 
 1. Gå til <https://console.firebase.google.com> og logg inn med en Google-konto.
-2. **Create a project**, for eksempel `juleol-ol`. Google Analytics trengs ikke
+2. **Create a project**, for eksempel `julestress`. Google Analytics trengs ikke
    og kan slås av.
 3. I menyen til venstre: **Build → Realtime Database → Create database**.
    - Velg plassering **Belgium (europe-west1)**, som er nærmest Norge.

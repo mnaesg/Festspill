@@ -2,7 +2,7 @@
   "name": "festspill",
   "private": true,
   "type": "module",
-  "description": "Juleøl-OL: partyspill med minispill. Statisk nettside, ingen byggesteg.",
+  "description": "Julestress: partyspill med minispill. Statisk nettside, ingen byggesteg.",
   "scripts": {
     "start": "npx --yes http-server -c-1 -p 8080 .",
     "test": "node --test tests/logic.test.js"
