@@ -26,7 +26,7 @@ async function connectFirebase(emulator) {
   ]);
   const host = params.get('emu') || '127.0.0.1';
   const config =
-    emulator && !firebaseConfig.apiKey
+    emulator
       ? { apiKey: 'demo-key', projectId: 'demo-festspill', databaseURL: `http://${host}:9000?ns=demo-festspill` }
       : firebaseConfig;
   const app = initializeApp(config);

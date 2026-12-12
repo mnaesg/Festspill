@@ -34,6 +34,7 @@ let resultsKey = '';
 let doneKey = '';
 let celebratedRound = null;
 let seenLeadAt = undefined;
+let slowTimer = null;
 
 function cleanRoom(v) {
   return v ? v.toLowerCase().replace(/[^a-z0-9æøå_-]/g, '').slice(0, 32) : '';
@@ -101,6 +102,9 @@ async function boot() {
   if (params.has('spill')) return single(params.get('spill'));
 
   showScreen('s-connecting');
+  slowTimer = setTimeout(() => {
+    $('#connect-msg').textContent = 'Får ikke kontakt med spillet. Sjekk at du har nett (prøv mobildata i stedet for wifi), og last siden på nytt.';
+  }, 12000);
   try {
     net = await connect();
   } catch (err) {
@@ -159,6 +163,7 @@ function showError(err) {
 
 function render() {
   if (!net || !loaded.state || !loaded.players) return;
+  clearTimeout(slowTimer);
   const now = net.now();
   const me = players[net.uid];
   if (me && me.name && !stopPresence) stopPresence = net.presence(`${base}/players/${net.uid}/online`);

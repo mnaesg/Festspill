@@ -153,6 +153,9 @@ async function boot() {
   for (const n of document.querySelectorAll('[data-title]')) n.textContent = T.TITLE;
   for (const n of document.querySelectorAll('[data-subtitle]')) n.textContent = T.SUBTITLE;
   showScreen('v-connecting');
+  const slow = setTimeout(() => {
+    $('#connect-msg').textContent = 'Får ikke kontakt med Firebase. Sjekk nettforbindelsen og at databasen er opprettet (se README), og last siden på nytt.';
+  }, 12000);
   try {
     net = await connect();
   } catch (err) {
@@ -160,10 +163,12 @@ async function boot() {
     return;
   }
   if (params.has('tilskuer')) {
+    clearTimeout(slow);
     begin(false);
     return;
   }
   const owner = await net.claim(`${base}/hostUid`, net.uid);
+  clearTimeout(slow);
   if (owner !== net.uid) {
     showTaken();
     return;
