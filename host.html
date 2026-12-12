@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1426">
+  <meta name="robots" content="noindex">
+  <title>Juleøl-OL – storskjerm</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📺%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="host">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div id="demo-banner" class="banner" hidden>DEMO-MODUS – Firebase er ikke satt opp, så bare faner i denne nettleseren kan bli med (se README)</div>
+  <div id="offline" class="banner warn" hidden>Mistet forbindelsen – prøver igjen …</div>
+
+  <main id="app">
+    <section class="screen center" id="v-connecting">
+      <div class="spinner" aria-hidden="true">🍺</div>
+      <p class="muted">Kobler til …</p>
+    </section>
+
+    <section class="screen" id="v-lobby" hidden>
+      <header class="host-head">
+        <h1 class="logo" data-title>JULEØL-OL</h1>
+        <p class="tagline" data-subtitle></p>
+      </header>
+      <div class="lobby-grid">
+        <div class="qr-card">
+          <div id="qr" class="qr"></div>
+          <p class="qr-cta">Scan for å bli med!</p>
+          <p id="qr-url" class="qr-url"></p>
+        </div>
+        <div class="lobby-side">
+          <h2 id="host-count" class="host-count">Venter på spillere …</h2>
+          <ul id="host-players" class="host-chips"></ul>
+          <p id="host-hint" class="muted"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen center" id="v-countdown" hidden>
+      <p class="count-line big">Gjør dere klare!</p>
+      <div id="host-count-num" class="count-num huge">10</div>
+    </section>
+
+    <section class="screen" id="v-race" hidden>
+      <header class="race-head">
+        <span class="logo small" data-title>JULEØL-OL</span>
+        <span class="race-title">LØPET ER I GANG</span>
+        <span id="race-time" class="race-time">0:00</span>
+      </header>
+      <ol id="lanes" class="lanes"></ol>
+      <ul id="ticker" class="ticker"></ul>
+    </section>
+
+    <section class="screen" id="v-finished" hidden>
+      <div id="winner" class="winner"></div>
+      <div id="podium" class="podium"></div>
+      <div class="finish-bottom">
+        <ol id="rest" class="rest"></ol>
+        <div id="awards" class="awards"></div>
+      </div>
+    </section>
+
+    <section class="screen center" id="v-taken" hidden>
+      <div class="card error-card">
+        <h2>Rommet er opptatt</h2>
+        <p>Rommet «<b id="taken-room"></b>» styres fra en annen nettleser eller enhet. Åpne storskjermen i den samme nettleseren som første gang, eller lag et nytt rom (QR-koden oppdateres automatisk).</p>
+        <button id="btn-new-room" class="btn btn-go" type="button">Lag nytt rom</button>
+      </div>
+    </section>
+
+    <section class="screen center" id="v-error" hidden>
+      <div class="card error-card">
+        <h2>Noe gikk galt 😬</h2>
+        <p>Sjekk Firebase-oppsettet (se README) og nettforbindelsen.</p>
+        <p id="error-text" class="muted small"></p>
+        <button class="btn btn-go" type="button" onclick="location.reload()">Prøv igjen</button>
+      </div>
+    </section>
+  </main>
+
+  <footer id="controls" class="controls" hidden>
+    <span class="room-tag">Rom: <b id="room-name"></b></span>
+    <button id="btn-start" class="btn btn-go" type="button">▶ START</button>
+    <button id="btn-settings" class="btn btn-ghost" type="button">⚙ Innstillinger</button>
+    <button id="btn-end" class="btn btn-ghost" type="button" hidden>⏹ Avslutt runden</button>
+    <button id="btn-new" class="btn btn-go" type="button" hidden>🔁 Ny runde</button>
+    <button id="btn-reset" class="btn btn-ghost" type="button">🧹 Nullstill</button>
+    <a id="open-player" class="link" target="_blank" rel="noopener">Åpne spillerside ↗</a>
+  </footer>
+
+  <dialog id="settings" class="settings">
+    <h2>Innstillinger</h2>
+    <label class="set-row">Antall minispill per runde: <b id="set-count-out"></b>
+      <input id="set-count" type="range" min="1" max="16" step="1">
+    </label>
+    <p class="muted small">Alle får de samme minispillene, men i ulik rekkefølge.</p>
+    <div id="set-games" class="set-games"></div>
+    <button id="set-close" class="btn btn-go" type="button">Ferdig</button>
+  </dialog>
+
+  <script type="module" src="js/host.js"></script>
+</body>
+</html>
