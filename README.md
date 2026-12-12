@@ -87,7 +87,7 @@ Hver runde bruker alle 20 (antallet og tidsgrensen kan endres under ⚙ Innstill
 | 📅 | Julekalenderen | Åpne lukene fra 1 til 12 så fort du kan. |
 | 🎩 | Hvor er nissen? | Nissen gjemmer seg under en kopp. Følg med mens koppene bytter plass. |
 | 🍪 | Fang pepperkakene | Dra kurven og fang 10 pepperkaker, men ikke kull. |
-| 🥁 | Hold takten | Trommen slår fire slag. Fortsett i samme takt i åtte slag til, uten hjelp. |
+| 🥁 | Hold takten | Trommen slår fire slag. Trykk så hver gang ringen treffer trommen, åtte slag. Du kan bomme to ganger. |
 | 🃏 | Julememory | Finn de seks parene. Kortene vises et øyeblikk først. |
 
 Fargespillet bruker ikke rødt og grønt sammen, slik at fargeblinde ikke

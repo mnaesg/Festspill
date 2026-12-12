@@ -1786,9 +1786,40 @@ body.banner-on .screen {
   font-size: 26px;
 }
 
+.tromme-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
 .tromme {
   font-size: min(36vw, 150px);
   line-height: 1;
+}
+
+.takt-ring {
+  position: absolute;
+  width: min(44vw, 180px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 6px solid var(--gold);
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.6);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.takt-feedback {
+  min-height: 1.3em;
+  font-family: var(--font-fun);
+  font-size: 26px;
+}
+
+.takt-feedback.ok {
+  color: var(--green);
+}
+
+.takt-feedback.bad {
+  color: var(--danger);
 }
 
 .tromme.slag {
@@ -1818,6 +1849,11 @@ body.banner-on .screen {
 .takt-dot.ok {
   background: var(--green);
   border-color: var(--green);
+}
+
+.takt-dot.bad {
+  background: var(--danger);
+  border-color: var(--danger);
 }
 
 /* Julememory */
