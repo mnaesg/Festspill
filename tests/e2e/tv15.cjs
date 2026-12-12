@@ -45,9 +45,11 @@ const EMOJIS = ['🎅', '🦌', '🍺', '👹', '⛄', '🐷', '🤡', '💀', '
     await page.evaluate(() => document.querySelector('#controls').removeAttribute('hidden'));
     const finishers = players.map(([k, p], i) => [
       k,
-      { ...p, round: 1, progress: i === 0 ? 15 : Math.max(0, 13 - i), finishedAt: i === 0 ? now + 1 : 0, progressAt: now + i, fails: (i * 7) % 5 },
+      { ...p, round: 1, progress: i < 3 ? 15 : Math.max(0, 13 - i), finishedAt: i < 3 ? now - 60000 + i * 9000 : 0, progressAt: now + i, fails: (i * 7) % 5 },
     ]);
     await write(finishers);
+    // Runden slutter ikke når én er i mål, men når tiden er ute.
+    await write([[`rooms/${ROOM}/state`, { phase: 'playing', round: 1, games, seed: 1, startAt: now - 154000, endsAt: now - 1000 }]]);
     await page.waitForSelector('#v-finished:not([hidden])');
     await sleep(2500);
     await shot(page, 'tv15-finished');

@@ -61,8 +61,14 @@ export function resultLine(place, count) {
 
 export const AWARDS = {
   fails: (row) => ({ icon: '💥', title: 'Tilbakefall-prisen', text: `${row.emoji} ${row.name} – sendt tilbake ${row.fails} ganger` }),
+  sharp: (row) => ({ icon: '🎯', title: 'Skarpskytter-prisen', text: `${row.emoji} ${row.name} – bare ${row.fails} bom` }),
   last: (row) => ({ icon: '🐌', title: 'Snegle-prisen', text: `${row.emoji} ${row.name} – må holde tale` }),
 };
+
+// Varsel til alle når ledelsen skifter (aldri når noen kommer i mål).
+export const leadYou = () => '👑 Du har tatt ledelsen!';
+export const leadLost = (lead) => `😱 ${lead.emoji} ${lead.name} tok ledelsen fra deg!`;
+export const leadOther = (lead) => `👑 ${lead.emoji} ${lead.name} har tatt ledelsen!`;
 
 // Tickeren på storskjermen.
 export function tickerText(ev, gameName) {
@@ -76,8 +82,6 @@ export function tickerText(ev, gameName) {
       return `🔥 ${who} har bare ${ev.left} spill igjen!`;
     case 'lead':
       return `👑 ${who} tar ledelsen!`;
-    case 'finish':
-      return `🏁 ${who} er i mål!`;
     default:
       return '';
   }

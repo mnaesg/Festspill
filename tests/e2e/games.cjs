@@ -221,10 +221,72 @@ const BOTS = {
       await new Promise((r) => setTimeout(r, 60));
     }
   },
+  nissen: async (frame) => {
+    while (!document.querySelector('.g-nissen.ask')) await frame();
+    const cup = [...document.querySelectorAll('.kopp-slot')].find((c) => c.hasNisse);
+    cup.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  },
+  pepperkaker: async (frame) => {
+    const wrap = document.querySelector('.g-pepper');
+    const rect = wrap.getBoundingClientRect();
+    const basketW = document.querySelector('.kurv').offsetWidth;
+    const lineY = wrap.offsetHeight - 74;
+    let x = rect.width / 2;
+    while (document.querySelector('.g-pepper')) {
+      await frame();
+      const items = wrap.items.filter((it) => !it.checked && it.y < lineY);
+      const cookies = items.filter((it) => it.kind === 'kake').sort((a, b) => b.y - a.y);
+      const coal = items.filter((it) => it.kind === 'kull' && it.y > lineY - 140);
+      let target = cookies.length ? cookies[0].x : x;
+      const blocked = (tx) => coal.some((c) => Math.abs(c.x - tx) < basketW * 0.75);
+      if (blocked(target)) {
+        // Ikke ta kullet: gå så langt unna som mulig, til siden med mest plass.
+        target = coal[0].x > rect.width / 2 ? basketW / 2 : rect.width - basketW / 2;
+      }
+      x = target;
+      wrap.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: rect.left + x, clientY: rect.top + 100 }));
+    }
+  },
+  takt: async () => {
+    const r = document.querySelector('.g-takt').rhythm;
+    const wrap = document.querySelector('.g-takt');
+    for (let j = 0; j < r.count; j++) {
+      const at = r.t0 + (r.first + j) * r.interval;
+      await new Promise((res) => setTimeout(res, Math.max(0, at - performance.now())));
+      wrap.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    }
+  },
+  memory: async (frame) => {
+    while (!document.querySelector('.mem-grid.ready')) await frame();
+    const cards = [...document.querySelectorAll('.mem-card')];
+    const done = new Set();
+    for (const c of cards) {
+      if (done.has(c)) continue;
+      const twin = cards.find((o) => o !== c && o.face === c.face);
+      for (const card of [c, twin]) {
+        card.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        done.add(card);
+        await new Promise((res) => setTimeout(res, 80));
+      }
+    }
+  },
 };
 
 // Noen bevisste tabber som skal gi tap.
 const FAILS = {
+  nissen: async (frame) => {
+    while (!document.querySelector('.g-nissen.ask')) await frame();
+    const cup = [...document.querySelectorAll('.kopp-slot')].find((c) => !c.hasNisse);
+    cup.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  },
+  takt: async () => {
+    const r = document.querySelector('.g-takt').rhythm;
+    const at = r.t0 + r.first * r.interval + 260;
+    await new Promise((res) => setTimeout(res, Math.max(0, at - performance.now())));
+    document.querySelector('.g-takt').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  },
+  // Står helt i ro i hjørnet: pepperkakene havner på gulvet.
+  pepperkaker: async () => {},
   stoppeklokke: () =>
     document.querySelector('.sw-btn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })),
   ikketrykk: async () => {

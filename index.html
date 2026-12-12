@@ -56,6 +56,7 @@
     <section class="screen center" id="s-countdown" hidden>
       <p id="count-line" class="count-line">Gjør deg klar!</p>
       <div id="count-num" class="count-num">10</div>
+      <p id="count-info" class="count-info"></p>
     </section>
 
     <section class="screen" id="s-playing" hidden>
@@ -68,8 +69,22 @@
       <div id="overlay" class="overlay" hidden></div>
     </section>
 
+    <section class="screen scroll" id="s-done" hidden>
+      <div class="results">
+        <div class="done-flag" aria-hidden="true">🏁</div>
+        <h1 class="res-title">I MÅL!</h1>
+        <p id="done-time" class="res-place"></p>
+        <p id="done-place" class="muted"></p>
+        <p class="res-line">Hysj! Ikke avslør noe. La de andre slite videre.</p>
+        <p id="done-left" class="waiting small"></p>
+        <p id="done-count" class="muted small"></p>
+        <ol id="done-list" class="rank-list"></ol>
+      </div>
+    </section>
+
     <section class="screen scroll" id="s-results" hidden>
       <div class="results">
+        <p id="res-banner" class="res-banner"></p>
         <h1 id="res-title" class="res-title"></h1>
         <p id="res-place" class="res-place"></p>
         <p id="res-progress" class="muted"></p>
@@ -90,6 +105,7 @@
     </section>
   </main>
 
+  <div id="lead-banner" class="lead-banner" role="status" aria-live="polite" hidden></div>
   <div id="toast" class="toast" hidden></div>
   <script type="module" src="js/player.js"></script>
 </body>

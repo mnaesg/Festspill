@@ -54,6 +54,11 @@ export const sfx = {
     tone(240, 0.26, { type: 'sawtooth', vol: 0.1, slide: -120 });
     tone(160, 0.42, { type: 'sawtooth', vol: 0.09, delay: 0.2, slide: -90 });
   },
+  // Lyst «pling» når ledelsen skifter.
+  ding() {
+    tone(1319, 0.12, { type: 'sine', vol: 0.2 });
+    tone(1760, 0.3, { type: 'sine', vol: 0.18, delay: 0.1 });
+  },
   fanfare() {
     const notes = [523, 523, 523, 659, 784, 659, 784, 1047];
     const at = [0, 0.14, 0.28, 0.42, 0.62, 0.82, 0.96, 1.16];

@@ -1,35 +1,71 @@
 # Juleøl-OL 🍺🎄
 
 Et partyspill for mobil. Deltakerne scanner en QR-kode på TV-en, venter i
-lobbyen til verten trykker start, og etter en nedtelling fra 10 er det
-førstemann til mølla gjennom 15 korte minispill. Ingen venter på hverandre
-mellom spillene. Bommer du på et minispill, blir du sendt tilbake til
-forrige spill.
+lobbyen til verten trykker start, og etter en nedtelling fra 10 kappes alle
+gjennom 20 korte minispill. Ingen venter på hverandre mellom spillene.
+Bommer du på et minispill, blir du sendt tilbake til forrige spill.
 
-Når første spiller er i mål, er runden over. Resten rangeres etter hvor langt
-de har kommet: den som ligger nest best an blir nummer 2, og så videre.
+Alle spiller til de er i mål eller tiden (15 minutter) er ute. Den som er
+raskest i mål vinner. De som ikke rakk alle spillene, rangeres etter hvor
+langt de kom. Når ledelsen skifter, får alle et pling og et lite varsel på
+telefonen. Det kommer ikke noe varsel når noen er i mål, så alle fortsetter
+å kjempe.
 
 ## Slik fungerer det
 
 | Hvem | Side | Hva skjer |
 | --- | --- | --- |
-| Verten | `host.html` på TV-en | QR-kode, hvem som er med, startknapp, nedtelling, live «veddeløpsbane», pall og priser |
-| Deltakerne | `index.html` (via QR-koden) | Kallenavn og figur → venteskjerm → nedtelling → minispill → resultat |
+| Verten | `host.html` på TV-en eller egen PC/mobil | QR-kode, hvem som er med, startknapp, nedtelling, live «veddeløpsbane», dashbord, pall og priser |
+| Deltakerne | `index.html` (via QR-koden) | Kallenavn og figur → venteskjerm → nedtelling → minispill → «I mål» → resultat |
 
 - **Samme minispill for alle**, men hver spiller får sin egen rekkefølge.
 - **Feil = tilbake ett spill** (på første spill prøver man bare på nytt). For
   hver gang man feiler på samme spill, blir det litt lettere, så ingen blir
   sittende fast.
-- **Førstemann i mål vinner.** Verten kan også avslutte runden manuelt. Da
-  vinner den som har kommet lengst.
+- **Runden varer til alle er i mål eller tiden er ute** (15 minutter som
+  standard). Verten kan også avslutte manuelt. Rangering: i mål først (etter
+  tid), så etter hvor langt man kom.
+- **Den som kommer i mål** får en venteskjerm med tiden sin og stillingen
+  live («Hysj! Ikke avslør noe.»), mens de andre spiller videre.
+- **Varsel om lederskifte:** når noen tar ledelsen, plinger det hos alle:
+  «👑 Pils-Per har tatt ledelsen!», «👑 Du har tatt ledelsen!» eller
+  «😱 Pils-Per tok ledelsen fra deg!». Det sier ikke hvilket spill noen er på.
+  Varselet kommer når en ny leder har holdt ledelsen i 1,5 sekund, og
+  høyst hvert tredje sekund, så det ikke plinger i ett sett når flere ligger likt.
 - **«Ny runde»** beholder alle spillerne. Det trekkes nye minispill og nye
   rekkefølger. **«Nullstill»** fjerner alle.
 - Oppdaterer en spiller siden ved et uhell, fortsetter hen der hen slapp.
   Kommer noen for sent, kan de bli med, men klokka har gått.
 
-### De 16 minispillene
+### Vertens dashbord
 
-Hver runde trekker 15 av disse (antallet kan endres under ⚙ Innstillinger på TV-en):
+Trykk **📊 Dashbord** (eller tasten **D**) på vertssiden for å se alle spillerne
+i en tabell som oppdateres fortløpende:
+
+- plassering og om telefonen er tilkoblet
+- hvilket spill hver spiller er på nå (for eksempel «7/20 · 🌭 Pølse i brødet»),
+  eller måltiden for dem som er i mål
+- alle 20 spillene i spillerens egen rekkefølge, med ferdige (grønne), nåværende
+  (gul ramme) og antall forsøk på spill som har krevd mer enn ett
+- hvor lenge de har stått på det nåværende spillet (gult etter 1,5 minutt,
+  rødt etter 3 minutter, så du ser hvem som sitter fast) og hvor mange forsøk
+  de har brukt på det
+- total tid, antall forsøk og antall bom
+- ✕ for å fjerne noen som har forlatt festen, så runden kan bli ferdig når
+  resten er i mål
+
+På mobil vises hver spiller som et kort i stedet for en tabellrad.
+
+**To skjermer:** Vil du ha storskjermen på TV-en og dashbordet på din egen
+mobil eller PC, åpner du `host.html` som vanlig på den enheten du vil styre fra.
+På den andre enheten åpner du `host.html?tilskuer` (eller trykker «Følg med som
+tilskuer» når den sier at rommet er opptatt). Tilskueren viser alt, men kan ikke
+starte eller avslutte runder. Med `?vis=dashbord` eller `?vis=tv` velger du hva
+siden skal vise når den åpnes.
+
+### De 20 minispillene
+
+Hver runde bruker alle 20 (antallet og tidsgrensen kan endres under ⚙ Innstillinger):
 
 | | Spill | Hva man gjør |
 | --- | --- | --- |
@@ -49,6 +85,10 @@ Hver runde trekker 15 av disse (antallet kan endres under ⚙ Innstillinger på 
 | 🔴 | IKKE TRYKK! | Ikke rør skjermen, uansett hva den prøver å lure deg til. |
 | ➡️ | Pil-panikk | Sveip dit pila peker, eller motsatt vei når det står MOTSATT. |
 | 📅 | Julekalenderen | Åpne lukene fra 1 til 12 så fort du kan. |
+| 🎩 | Hvor er nissen? | Nissen gjemmer seg under en kopp. Følg med mens koppene bytter plass. |
+| 🍪 | Fang pepperkakene | Dra kurven og fang 10 pepperkaker, men ikke kull. |
+| 🥁 | Hold takten | Trommen slår fire slag. Fortsett i samme takt i åtte slag til, uten hjelp. |
+| 🃏 | Julememory | Finn de seks parene. Kortene vises et øyeblikk først. |
 
 Fargespillet bruker ikke rødt og grønt sammen, slik at fargeblinde ikke
 stiller med et handikap.
@@ -70,7 +110,8 @@ Andre nyttige adresser:
 - `index.html?spill=polse`: ett minispill om og om igjen, fint for å kjenne på
   vanskelighetsgraden. Bytt ut `polse` med `stoppeklokke`, `farger`,
   `grontlys`, `brunost`, `elger`, `troll`, `simon`, `finn`, `sti`, `banditt`,
-  `balanse`, `skjenk`, `ikketrykk`, `piler` eller `kalender`. Legg til
+  `balanse`, `skjenk`, `ikketrykk`, `piler`, `kalender`, `nissen`,
+  `pepperkaker`, `takt` eller `memory`. Legg til
   `&niva=2` for den lettere varianten man får etter to feil.
 
 Lokalt trengs bare en enkel webserver, for eksempel `npx http-server -p 8080 .`.
@@ -80,8 +121,8 @@ Gå så til `http://localhost:8080/`.
 
 For at telefonene skal snakke med TV-en trengs to gratis ting: et sted å
 publisere sidene (GitHub Pages) og en sanntidsdatabase (Firebase).
-Gratisplanen til Firebase tåler 100 samtidige tilkoblinger, så 15 personer
-er ingen sak.
+Gratisplanen til Firebase tåler 100 samtidige tilkoblinger, så ni (eller
+tjue) personer er ingen sak.
 
 ### 1. Firebase
 
@@ -123,7 +164,8 @@ er ingen sak.
 
 Åpne `host.html` på PC-en du skal bruke på festen, scan QR-koden med to
 telefoner og kjør en kort runde. Under ⚙ Innstillinger kan du sette antall
-minispill til 3, så det går fort.
+minispill til 3 og tidsgrensen til 5 minutter, så det går fort. Sett dem
+tilbake til 20 spill og 15 minutter før festen.
 
 Det lilla «DEMO-MODUS»-banneret skal **ikke** vises når Firebase er satt opp.
 
@@ -139,7 +181,9 @@ Det lilla «DEMO-MODUS»-banneret skal **ikke** vises når Firebase er satt opp.
 - [ ] Vil du spille selv, scanner du QR-koden med din egen telefon. Du har
   10 sekunder fra du trykker START.
 - [ ] Når alle er med: trykk **▶ START**. Knappene på TV-en gjemmer seg når
-  musa står i ro. Rør musa for å få dem fram igjen.
+  musa står i ro (ikke på dashbordet). Rør musa for å få dem fram igjen.
+- [ ] Følg med på **📊 Dashbord** (tasten D) for å se hvor alle er, eller bruk
+  to skjermer som beskrevet under «Vertens dashbord».
 
 ## Feilsøking
 
@@ -150,14 +194,15 @@ Det lilla «DEMO-MODUS»-banneret skal **ikke** vises når Firebase er satt opp.
 | «Databasereglene mangler» / permission denied | Steg 1.4. |
 | «Rommet er opptatt» på TV-en | Rommet ble opprettet i en annen nettleser. Bruk den, trykk «Lag nytt rom» (QR-koden oppdateres av seg selv), eller slett `rooms/juleol/hostUid` under Realtime Database → Data. |
 | En spiller henger | Oppdater siden. Spilleren fortsetter der hen var. |
-| Noen har forlatt festen | Hold musa over navnet i lobbyen og trykk ✕. |
+| Noen har forlatt festen | Trykk ✕ på raden deres i dashbordet (eller hold musa over navnet i lobbyen). Ellers venter runden på dem til tiden er ute. |
 
 ## Tilpasse spillet
 
 - **Tekster, vitser og stikk:** alt står i [`js/tekster.js`](js/tekster.js):
   tittel, tips i lobbyen, ros, «roasts» ved feil, resultatlinjer og priser.
-- **Antall minispill og hvilke som er med:** ⚙ Innstillinger på TV-en. Valget
-  huskes i nettleseren.
+- **Antall minispill, tidsgrense og hvilke spill som er med:** ⚙ Innstillinger
+  på vertssiden. Valget huskes i nettleseren. Standardverdiene står i
+  `js/config.js` (`DEFAULT_GAME_COUNT`, `TIME_LIMIT_MINUTES`).
 - **Vanskelighetsgrad:** øverst i hver fil i `js/games/` står tallene for fart,
   tidsfrister og toleranse. `api.level` (0–3) øker for hver feil på samme spill
   og gjør spillet lettere.
@@ -200,7 +245,8 @@ npx http-server -p 8080 . &               # serve siden
 export NODE_PATH=$(npm root -g)           # Playwright installert globalt
 node tests/e2e/smoke.cjs                  # alle sider og minispill lastes uten feil
 node tests/e2e/games.cjs                  # en robot vinner hvert minispill, og tabber gir tap
-node tests/e2e/flow.cjs                   # hele flyten med TV + 3 spillere (demo-modus)
+node tests/e2e/flow.cjs                   # hele flyten med vert + 3 spillere (demo-modus)
+node tests/e2e/tv15.cjs                   # storskjermen med 15 spillere
 ```
 
 Med Firebase-emulatoren (`firebase emulators:start --only auth,database`) kan
@@ -209,6 +255,7 @@ flyten og databasereglene testes mot ekte Firebase-kode:
 ```bash
 EMU=1 node tests/e2e/flow.cjs
 node tests/e2e/rules.cjs
+node tests/e2e/nine.cjs                   # ni spillere samtidig gjennom alle 20 spillene
 ```
 
 ## Lisenser

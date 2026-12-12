@@ -73,11 +73,30 @@ export function roundStats(player, round) {
     progressAt: inRound && typeof player.progressAt === 'number' ? player.progressAt : Infinity,
     finishedAt: inRound && typeof player.finishedAt === 'number' && player.finishedAt > 0 ? player.finishedAt : null,
     fails: inRound ? player.fails || 0 : 0,
+    attempts: inRound ? player.attempts || 0 : 0,
+    startedAt: inRound && typeof player.startedAt === 'number' ? player.startedAt : null,
   };
 }
 
 export function someoneFinished(players, round) {
   return Object.values(players || {}).some((p) => roundStats(p, round).finishedAt !== null);
+}
+
+// Runden er ferdig når alle som er med (de som spiller, eller er tilkoblet og
+// snart begynner) har kommet i mål.
+export function allFinished(players, round) {
+  const rows = rankPlayers(players, round);
+  return rows.length > 0 && rows.every((r) => r.finishedAt !== null);
+}
+
+// Den som leder, eller null før noen har klart et eneste spill.
+export function leaderOf(players, round) {
+  const top = rankPlayers(players, round)[0];
+  return top && (top.progress > 0 || top.finishedAt !== null) ? top : null;
+}
+
+export function timeLeft(state, now) {
+  return state && state.endsAt ? Math.max(0, state.endsAt - now) : null;
 }
 
 function cmp(a, b) {
@@ -116,7 +135,8 @@ export function rankPlayers(players, round) {
 }
 
 // Resultatlisten som fryses når runden er over (uten Infinity/null, som databasen ikke liker).
-export function freezeResults(rows) {
+// `time` er tiden fra rundestart til mål (0 for de som ikke kom i mål).
+export function freezeResults(rows, startAt = 0) {
   return rows.map((r) => ({
     uid: r.uid,
     name: r.name,
@@ -124,18 +144,22 @@ export function freezeResults(rows) {
     place: r.place,
     progress: r.progress,
     fails: r.fails,
+    attempts: r.attempts || 0,
     finishedAt: r.finishedAt ?? 0,
+    time: r.finishedAt ? Math.max(0, r.finishedAt - startAt) : 0,
   }));
 }
 
-// Hvilken skjerm en spiller skal se, ut fra rommets tilstand.
+// Hvilken skjerm en spiller skal se, ut fra rommets tilstand. Alle spiller til de
+// er i mål ('done') eller tiden er ute; runden slutter ikke når førstemann er ferdig.
 export function playerScreen({ state, players, uid, now }) {
   const me = players && players[uid];
   if (!me || !me.name) return 'join';
   if (!state || state.phase === 'lobby' || !state.round) return 'lobby';
   if (state.phase === 'finished') return 'results';
   if (now < state.startAt) return 'countdown';
-  if (someoneFinished(players, state.round)) return 'results';
+  if (state.endsAt && now >= state.endsAt) return 'results';
+  if (roundStats(me, state.round).finishedAt !== null) return 'done';
   return 'playing';
 }
 
@@ -146,6 +170,8 @@ export function countdownValue(startAt, now, from = 10) {
 }
 
 // Hendelser til tickeren på storskjermen, ved å sammenligne to øyeblikksbilder.
+// At noen kommer i mål, meldes bevisst ikke (alle skal spille så lenge som mulig),
+// og lederskifter meldes av verten via state.lead.
 export function diffEvents(prev, next, round, total) {
   const events = [];
   for (const [uid, p] of Object.entries(next || {})) {
@@ -159,22 +185,43 @@ export function diffEvents(prev, next, round, total) {
     const a = roundStats(before, round);
     const b = roundStats(p, round);
     if (!b.inRound) continue;
-    if (b.finishedAt !== null && a.finishedAt === null) {
-      events.push({ type: 'finish', ...who });
-    } else if (b.fails > a.fails) {
+    if (b.fails > a.fails) {
       events.push({ type: 'fail', ...who, game: (p.lastFail && p.lastFail.g) || null, progress: b.progress });
     } else if (b.progress > a.progress && total > 4 && b.progress === total - 3) {
       events.push({ type: 'close', ...who, left: 3 });
     }
   }
-  if (round) {
-    const leadBefore = rankPlayers(prev, round)[0];
-    const leadNow = rankPlayers(next, round)[0];
-    if (leadNow && leadNow.progress > 0 && leadNow.finishedAt === null && (!leadBefore || leadBefore.uid !== leadNow.uid)) {
-      events.push({ type: 'lead', uid: leadNow.uid, name: leadNow.name, emoji: leadNow.emoji });
-    }
-  }
   return events;
+}
+
+// Hva hver spiller holder på med, til vertens dashbord. Rekkefølgen per spiller
+// regnes ut på samme måte som på telefonen, så verten ser nøyaktig samme spill.
+export function trackPlayers(players, state, now) {
+  const games = (state && state.games ? (Array.isArray(state.games) ? state.games : Object.values(state.games)) : []).filter(Boolean);
+  const total = games.length;
+  const round = state && state.round;
+  // Når runden er over, stopper klokkene der verten avsluttet.
+  const stop = state && state.phase === 'finished' && state.endedAt ? state.endedAt : now;
+  return rankPlayers(players, round).map((r) => {
+    const p = players[r.uid] || {};
+    const order = total ? playerOrder(games, state.seed, r.uid) : [];
+    const finished = r.finishedAt !== null;
+    const current = !finished && r.inRound ? order[r.progress] || null : null;
+    const tries = (r.inRound && p.tries) || {};
+    const start = r.startedAt || (state && state.startAt) || now;
+    const end = finished ? r.finishedAt : Math.min(stop, (state && state.endsAt) || stop);
+    return {
+      ...r,
+      order,
+      total,
+      current,
+      currentTries: current ? tries[current] || 0 : 0,
+      tries,
+      onGameMs: current && Number.isFinite(r.progressAt) ? Math.max(0, Math.min(stop, (state && state.endsAt) || stop) - r.progressAt) : 0,
+      timeMs: r.inRound ? Math.max(0, end - start) : 0,
+      status: finished ? 'done' : !r.inRound ? 'waiting' : r.online ? 'playing' : 'away',
+    };
+  });
 }
 
 export function sanitizeName(raw) {

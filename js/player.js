@@ -6,7 +6,7 @@ import { GAMES, GAME_LIST } from './games/index.js';
 import * as L from './logic.js';
 import * as T from './tekster.js';
 import { $, el, showScreen, pick, toArray, keepAwake, startSnow, confetti } from './ui.js';
-import { sfx, unlockAudio } from './sfx.js';
+import { sfx, unlockAudio, vibrate } from './sfx.js';
 import { requestMotion } from './sensors.js';
 import { Runner, Cancelled } from './runner.js';
 
@@ -31,7 +31,9 @@ let chosenEmoji = null;
 let lastCount = null;
 let lobbyKey = '';
 let resultsKey = '';
+let doneKey = '';
 let celebratedRound = null;
+let seenLeadAt = undefined;
 
 function cleanRoom(v) {
   return v ? v.toLowerCase().replace(/[^a-z0-9æøå_-]/g, '').slice(0, 32) : '';
@@ -111,6 +113,7 @@ async function boot() {
   net.on(`${base}/state`, (v) => {
     roomState = v;
     loaded.state = true;
+    checkLead();
     render();
   });
   net.on(`${base}/players`, (v) => {
@@ -169,6 +172,7 @@ function render() {
   if (screen === 'lobby') renderLobby();
   else if (screen === 'countdown') renderCountdown(now);
   else if (screen === 'playing') renderHud(now);
+  else if (screen === 'done') renderDone(now);
   else if (screen === 'results') renderResults();
 }
 
@@ -185,7 +189,45 @@ function enter(next) {
   if (next === 'lobby') lobbyKey = '';
   if (next === 'countdown') lastCount = null;
   if (next === 'playing') startPlaying();
+  if (next === 'done') doneKey = '';
   if (next === 'results') resultsKey = '';
+}
+
+// ---------------------------------------------------------------- Lederskifte
+
+// Verten melder hvem som leder (state.lead). Alle får et lite pling når ledelsen
+// skifter – men ikke når noen kommer i mål, og ikke om hvilket spill de er på.
+function checkLead() {
+  const lead = roomState && roomState.lead;
+  const id = lead ? lead.id : null;
+  if (seenLeadAt === undefined) {
+    seenLeadAt = id;
+    return;
+  }
+  if (id === seenLeadAt) return;
+  seenLeadAt = id;
+  if (!lead || !net || !['playing', 'done', 'countdown'].includes(screen)) return;
+  let text;
+  if (lead.uid === net.uid) text = T.leadYou();
+  else if (lead.prev === net.uid) text = T.leadLost(lead);
+  else text = T.leadOther(lead);
+  showLead(text, lead.uid === net.uid);
+}
+
+function showLead(text, mine) {
+  const b = $('#lead-banner');
+  b.textContent = text;
+  b.classList.toggle('mine', mine);
+  b.hidden = false;
+  b.classList.remove('show');
+  void b.offsetWidth;
+  b.classList.add('show');
+  sfx.ding();
+  vibrate(mine ? [60, 40, 60] : 40);
+  clearTimeout(showLead.timer);
+  showLead.timer = setTimeout(() => {
+    b.hidden = true;
+  }, 3200);
 }
 
 // ---------------------------------------------------------------- Bli med
@@ -282,6 +324,9 @@ function renderCountdown(now) {
     num.classList.add('pop');
     if (n > 0 && n <= 3) sfx.tick();
     if (n === COUNTDOWN_SECONDS || n === 5) $('#count-line').textContent = pick(T.COUNTDOWN_LINES);
+    const games = toArray(roomState.games).length;
+    const mins = roomState.endsAt ? Math.round((roomState.endsAt - roomState.startAt) / 60000) : null;
+    $('#count-info').textContent = mins ? `${games} minispill · maks ${mins} minutter` : `${games} minispill`;
   }
   const left = roomState.startAt - now;
   if (left < 200) setTimeout(render, Math.max(0, left) + 5);
@@ -294,7 +339,10 @@ function renderHud(now) {
   const shown = Math.min(hud.progress + 1, hud.total);
   $('#hud-progress').textContent = hud.label || `Spill ${shown}/${hud.total}`;
   $('#hud-bar-fill').style.transform = `scaleX(${hud.total ? hud.progress / hud.total : 0})`;
-  $('#hud-time').textContent = L.formatClock(now - hud.startAt);
+  const left = hud.endsAt ? Math.max(0, hud.endsAt - now) : null;
+  const time = $('#hud-time');
+  time.textContent = left === null ? L.formatClock(now - hud.startAt) : `⏱ ${L.formatClock(left)}`;
+  time.classList.toggle('urgent', left !== null && left < 60000);
   let side = '';
   if (hud.stats) side = hud.stats();
   else if (net && hud.round) {
@@ -321,7 +369,7 @@ async function playSequence({ order, total, progress, failCounts, onWin, onFail,
         const step = L.afterWin(progress, total);
         progress = step.progress;
         hud.progress = progress;
-        onWin(progress, step.finished);
+        onWin(progress, step.finished, id);
         if (step.finished) {
           r.finish(finishText);
           return;
@@ -331,7 +379,7 @@ async function playSequence({ order, total, progress, failCounts, onWin, onFail,
         failCounts[id] = (failCounts[id] || 0) + 1;
         const back = L.afterFail(progress);
         hud.progress = back;
-        onFail(back, id, failCounts);
+        onFail(back, id, failCounts, back < progress);
         await r.failure(res.reason, pick(T.ROASTS), back < progress ? T.backTo(back + 1) : T.TRY_AGAIN);
         progress = back;
       }
@@ -346,37 +394,94 @@ function startPlaying() {
   const round = st.round;
   const games = toArray(st.games);
   const total = games.length;
+  if (!total) {
+    showError(new Error('Runden har ingen minispill. Be verten sjekke innstillingene.'));
+    return;
+  }
   const order = L.playerOrder(games, st.seed, net.uid);
-  const mine = L.roundStats(players[net.uid], round);
+  const me = players[net.uid];
+  const mine = L.roundStats(me, round);
   const myPath = `${base}/players/${net.uid}`;
   let fails = mine.fails;
+  let attempts = mine.attempts;
+  const tries = mine.inRound && me.tries ? { ...me.tries } : {};
   if (!mine.inRound) {
     net
-      .update(myPath, { round, progress: 0, fails: 0, progressAt: net.TS, finishedAt: null, lastFail: null })
+      .update(myPath, {
+        round,
+        progress: 0,
+        fails: 0,
+        attempts: 0,
+        tries: null,
+        progressAt: net.TS,
+        startedAt: net.TS,
+        finishedAt: null,
+        lastFail: null,
+      })
       .catch(warn);
   }
-  hud = { round, total, progress: mine.progress, startAt: st.startAt, now: () => net.now() };
+  hud = { round, total, progress: mine.progress, startAt: st.startAt, endsAt: st.endsAt || null, now: () => net.now() };
   sfx.go();
   playSequence({
     order,
     total,
     progress: mine.progress,
     failCounts: loadFails(round),
-    finishText: 'I MÅL! Venter på resultatet …',
-    onWin(progress, finished) {
-      const upd = { progress, progressAt: net.TS };
+    finishText: 'I MÅL! 🏁',
+    onWin(progress, finished, id) {
+      attempts += 1;
+      tries[id] = (tries[id] || 0) + 1;
+      const upd = { progress, progressAt: net.TS, attempts, [`tries/${id}`]: tries[id] };
       if (finished) upd.finishedAt = net.TS;
       net.update(myPath, upd).catch(warn);
     },
-    onFail(back, id, counts) {
+    onFail(back, id, counts, moved) {
       fails += 1;
+      attempts += 1;
+      tries[id] = (tries[id] || 0) + 1;
       saveFails(round, counts);
-      net.update(myPath, { progress: back, fails, progressAt: net.TS, lastFail: { g: id, at: net.TS } }).catch(warn);
+      const upd = { progress: back, fails, attempts, [`tries/${id}`]: tries[id], lastFail: { g: id, at: net.TS } };
+      // Tiden på «nåværende spill» nullstilles bare når man faktisk flyttes tilbake.
+      if (moved) upd.progressAt = net.TS;
+      net.update(myPath, upd).catch(warn);
     },
   });
 }
 
-// ---------------------------------------------------------------- Resultat
+// ---------------------------------------------------------------- I mål og resultat
+
+// Fyller en rangeringsliste. Den som er i mål vises med tiden sin.
+function fillRankList(list, rows, total, startAt) {
+  list.innerHTML = '';
+  for (const r of rows) {
+    const li = el('li', r.uid === net.uid ? 'rank-row me' : 'rank-row', list);
+    el('span', 'rank-place', li, `${r.place}.`);
+    el('span', 'rank-who', li, `${r.emoji} ${r.name}`);
+    const time = r.time || (r.finishedAt ? r.finishedAt - startAt : 0);
+    el('span', 'rank-prog', li, r.finishedAt ? `🏁 ${L.formatClock(time)}` : `${r.progress}/${total}`);
+    el('span', 'rank-fails', li, `💥${r.fails || 0}`);
+  }
+}
+
+// I mål, men de andre spiller fortsatt: vis egen tid og stillingen live.
+function renderDone(now) {
+  const st = roomState;
+  const total = toArray(st.games).length;
+  const left = L.timeLeft(st, now);
+  $('#done-left').textContent = left === null ? '' : `De andre har ⏱ ${L.formatClock(left)} igjen`;
+  const rows = L.rankPlayers(players, st.round);
+  const key = JSON.stringify(rows.map((r) => [r.uid, r.progress, r.finishedAt, r.fails]));
+  if (key === doneKey) return;
+  doneKey = key;
+  const mine = rows.find((r) => r.uid === net.uid);
+  if (!mine) return;
+  $('#done-time').textContent = `Din tid: ${L.formatClock(mine.finishedAt - st.startAt)}`;
+  const finishers = rows.filter((r) => r.finishedAt !== null).length;
+  $('#done-place').textContent =
+    mine.place === 1 ? 'Du var først i mål! 🥇' : `Du kom i mål som nr. ${mine.place}.`;
+  $('#done-count').textContent = `${finishers} av ${rows.length} er i mål`;
+  fillRankList($('#done-list'), rows, total, st.startAt);
+}
 
 function renderResults() {
   const st = roomState || {};
@@ -390,23 +495,17 @@ function renderResults() {
   const mine = rows.find((r) => r.uid === net.uid);
   const winner = rows[0];
   const won = mine && mine.place === 1;
+  $('#res-banner').textContent = !frozen && st.endsAt && net.now() >= st.endsAt ? '⏰ Tiden er ute!' : '';
   $('#res-title').textContent = !winner ? 'Runden er over' : won ? '🏆 DU VANT!' : `🏆 ${winner.emoji} ${winner.name} vant!`;
   $('#res-place').textContent = mine ? `Du ble nr. ${mine.place} av ${rows.length}` : 'Du var ikke med denne runden';
+  const myTime = mine && (mine.time || (mine.finishedAt ? mine.finishedAt - st.startAt : 0));
   $('#res-progress').textContent = !mine
     ? ''
     : mine.finishedAt
-      ? 'Du kom i mål!'
+      ? `Du kom i mål på ${L.formatClock(myTime)}!`
       : `Du kom til spill ${Math.min(mine.progress + 1, total)} av ${total}`;
   $('#res-line').textContent = mine ? T.resultLine(mine.place, rows.length) : '';
-  const list = $('#res-list');
-  list.innerHTML = '';
-  for (const r of rows) {
-    const li = el('li', r.uid === net.uid ? 'rank-row me' : 'rank-row', list);
-    el('span', 'rank-place', li, `${r.place}.`);
-    el('span', 'rank-who', li, `${r.emoji} ${r.name}`);
-    el('span', 'rank-prog', li, r.finishedAt ? '🏁' : `${r.progress}/${total}`);
-    el('span', 'rank-fails', li, `💥${r.fails || 0}`);
-  }
+  fillRankList($('#res-list'), rows, total, st.startAt);
   $('#res-wait').textContent = frozen ? 'Venter på at verten starter neste runde …' : 'Venter på det endelige resultatet …';
   if (won && frozen && celebratedRound !== round) {
     celebratedRound = round;
@@ -448,7 +547,7 @@ function showPractice(ms, fails, count) {
   showScreen('s-results');
   $('#res-title').textContent = '🏁 Øvingsrunde ferdig!';
   $('#res-place').textContent = `Tid: ${L.formatClock(ms)}`;
-  $('#res-progress').textContent = `${count} minispill, ${fails} ${fails === 1 ? 'tilbakefall' : 'tilbakefall'}`;
+  $('#res-progress').textContent = `${count} minispill, ${fails} tilbakefall`;
   $('#res-line').textContent = fails === 0 ? 'Null feil. Er du i det hele tatt full?' : pick(T.ROASTS);
   $('#res-list').innerHTML = '';
   $('#res-wait').textContent = '';
@@ -514,6 +613,10 @@ function exposeTestHooks() {
       const b = document.querySelector('#overlay:not([hidden]) .intro-go');
       if (b && !b.disabled) b.click();
       return !!b && !b.disabled;
+    },
+    get lead() {
+      const b = document.querySelector('#lead-banner');
+      return b && !b.hidden ? b.textContent : '';
     },
     win: () => runner && runner.api && runner.api.win(),
     fail: (why) => runner && runner.api && runner.api.fail(why || 'Testfeil'),

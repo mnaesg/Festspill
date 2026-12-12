@@ -13,7 +13,11 @@ export const firebaseConfig = {
 export const DEFAULT_ROOM = 'juleol';
 
 // Antall minispill per runde (kan endres i innstillingene på storskjermen).
-export const DEFAULT_GAME_COUNT = 15;
+// 20 betyr alle minispillene.
+export const DEFAULT_GAME_COUNT = 20;
+
+// Hvor lenge en runde maks varer, i minutter (kan endres i innstillingene).
+export const TIME_LIMIT_MINUTES = 15;
 
 // Sekunder med nedtelling før spillet starter.
 export const COUNTDOWN_SECONDS = 10;

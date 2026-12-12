@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1426">
   <meta name="robots" content="noindex">
-  <title>Juleøl-OL – storskjerm</title>
+  <title>Juleøl-OL – vert</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📺%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="host">
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div id="demo-banner" class="banner" hidden>DEMO-MODUS – Firebase er ikke satt opp, så bare faner i denne nettleseren kan bli med (se README)</div>
+  <div id="demo-banner" class="banner" hidden>DEMO-MODUS – Firebase er ikke satt opp (se README)</div>
   <div id="offline" class="banner warn" hidden>Mistet forbindelsen – prøver igjen …</div>
 
   <main id="app">
@@ -42,6 +42,7 @@
     <section class="screen center" id="v-countdown" hidden>
       <p class="count-line big">Gjør dere klare!</p>
       <div id="host-count-num" class="count-num huge">10</div>
+      <p id="host-count-info" class="count-info big"></p>
     </section>
 
     <section class="screen" id="v-race" hidden>
@@ -56,6 +57,7 @@
 
     <section class="screen" id="v-finished" hidden>
       <div id="winner" class="winner"></div>
+      <p id="finish-summary" class="finish-summary"></p>
       <div id="podium" class="podium"></div>
       <div class="finish-bottom">
         <ol id="rest" class="rest"></ol>
@@ -63,11 +65,39 @@
       </div>
     </section>
 
+    <section class="screen dash" id="v-dash" hidden>
+      <header class="dash-head">
+        <div class="dash-title">
+          <span class="logo small" data-title>JULEØL-OL</span>
+          <span id="dash-status" class="dash-status"></span>
+        </div>
+        <div class="dash-stats">
+          <div class="stat"><b id="dash-left">–</b><span>tid igjen</span></div>
+          <div class="stat"><b id="dash-done">–</b><span>i mål</span></div>
+          <div class="stat"><b id="dash-online">–</b><span>tilkoblet</span></div>
+          <div class="stat"><b id="dash-attempts">0</b><span>forsøk totalt</span></div>
+        </div>
+      </header>
+      <div class="dash-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr><th>#</th><th>Spiller</th><th>Nå</th><th>Spillene</th><th>På dette spillet</th><th>Tid totalt</th><th>Forsøk</th><th>Bom</th><th></th></tr>
+          </thead>
+          <tbody id="dash-rows"></tbody>
+        </table>
+        <p id="dash-empty" class="dash-empty">Ingen spillere ennå. Be gjengen scanne QR-koden.</p>
+      </div>
+      <p class="dash-hint">Tiden på et spill blir gul etter 1,5 minutt og rød etter 3 minutter. Hold musa over en rute for å se hvilket spill det er. Trykk D for å bytte visning.</p>
+    </section>
+
     <section class="screen center" id="v-taken" hidden>
       <div class="card error-card">
         <h2>Rommet er opptatt</h2>
-        <p>Rommet «<b id="taken-room"></b>» styres fra en annen nettleser eller enhet. Åpne storskjermen i den samme nettleseren som første gang, eller lag et nytt rom (QR-koden oppdateres automatisk).</p>
-        <button id="btn-new-room" class="btn btn-go" type="button">Lag nytt rom</button>
+        <p>Rommet «<b id="taken-room"></b>» styres fra en annen nettleser eller enhet. Du kan følge med herfra som tilskuer (for eksempel på TV-en), åpne siden i nettleseren du startet med, eller lage et nytt rom (QR-koden oppdateres automatisk).</p>
+        <div class="taken-actions">
+          <button id="btn-watch" class="btn btn-go" type="button">👀 Følg med som tilskuer</button>
+          <button id="btn-new-room" class="btn btn-ghost" type="button">Lag nytt rom</button>
+        </div>
       </div>
     </section>
 
@@ -88,15 +118,26 @@
     <button id="btn-end" class="btn btn-ghost" type="button" hidden>⏹ Avslutt runden</button>
     <button id="btn-new" class="btn btn-go" type="button" hidden>🔁 Ny runde</button>
     <button id="btn-reset" class="btn btn-ghost" type="button">🧹 Nullstill</button>
+    <button id="btn-display" class="btn btn-ghost" type="button">📊 Dashbord</button>
     <a id="open-player" class="link" target="_blank" rel="noopener">Åpne spillerside ↗</a>
   </footer>
 
   <dialog id="settings" class="settings">
     <h2>Innstillinger</h2>
     <label class="set-row">Antall minispill per runde: <b id="set-count-out"></b>
-      <input id="set-count" type="range" min="1" max="16" step="1">
+      <input id="set-count" type="range" min="1" max="20" step="1">
     </label>
-    <p class="muted small">Alle får de samme minispillene, men i ulik rekkefølge.</p>
+    <label class="set-row">Tidsgrense per runde
+      <select id="set-minutes">
+        <option value="5">5 minutter</option>
+        <option value="10">10 minutter</option>
+        <option value="15">15 minutter</option>
+        <option value="20">20 minutter</option>
+        <option value="25">25 minutter</option>
+        <option value="30">30 minutter</option>
+      </select>
+    </label>
+    <p class="muted small">Alle får de samme minispillene, men i ulik rekkefølge. Runden varer til alle er i mål eller tiden er ute.</p>
     <div id="set-games" class="set-games"></div>
     <button id="set-close" class="btn btn-go" type="button">Ferdig</button>
   </dialog>

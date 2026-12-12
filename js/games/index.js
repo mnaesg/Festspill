@@ -15,10 +15,15 @@ import skjenk from './skjenk.js';
 import ikketrykk from './ikketrykk.js';
 import piler from './piler.js';
 import kalender from './kalender.js';
+import nissen from './nissen.js';
+import pepperkaker from './pepperkaker.js';
+import takt from './takt.js';
+import memory from './memory.js';
 
 export const GAME_LIST = [
   stoppeklokke, polse, farger, grontlys, brunost, elger, troll, simon,
   finn, sti, banditt, balanse, skjenk, ikketrykk, piler, kalender,
+  nissen, pepperkaker, takt, memory,
 ];
 
 export const GAMES = Object.fromEntries(GAME_LIST.map((g) => [g.id, g]));

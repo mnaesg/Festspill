@@ -670,6 +670,73 @@ body.banner-on .screen {
   pointer-events: none;
 }
 
+#hud-time.urgent {
+  color: var(--danger);
+  animation: blink 1s infinite;
+}
+
+/* Varsel om lederskifte: legger seg over alt, men tar ikke imot trykk. */
+.lead-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(env(safe-area-inset-top, 0px) + 54px);
+  z-index: 70;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin-inline: auto;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(20, 30, 55, 0.96);
+  border: 2px solid var(--gold);
+  color: var(--text);
+  font-family: var(--font-fun);
+  font-size: 19px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.lead-banner.mine {
+  background: linear-gradient(180deg, #ffd166, var(--beer));
+  color: #3a1d00;
+}
+
+.lead-banner.show {
+  animation: leadin 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+@keyframes leadin {
+  from {
+    transform: translateY(-40px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+.count-info {
+  font-family: var(--font-fun);
+  font-size: 20px;
+  color: var(--muted);
+  margin: 18px 0 0;
+}
+
+.done-flag {
+  font-size: 72px;
+  line-height: 1;
+  animation: wobble 2s ease-in-out infinite;
+}
+
+.res-banner {
+  font-family: var(--font-fun);
+  font-size: 26px;
+  color: var(--danger);
+  margin: 0 0 6px;
+}
+
+.res-banner:empty {
+  display: none;
+}
+
 /* ------------------------------------------------------------ Resultat (mobil) */
 
 .results {
@@ -1624,6 +1691,209 @@ body.banner-on .screen {
   animation: shake 0.35s;
 }
 
+/* Hvor er nissen? */
+.g-nissen .g-label {
+  right: 14px;
+  text-align: center;
+  font-size: 26px;
+}
+
+.kopp-slot {
+  position: absolute;
+  left: 0;
+  cursor: pointer;
+  will-change: transform;
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.45));
+}
+
+.kopp-nisse {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2%;
+  text-align: center;
+  line-height: 1;
+}
+
+.kopp {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #7f1925, #d6413f 40%, #ec6a5f 55%, #9c2230);
+  clip-path: polygon(17% 0, 83% 0, 100% 100%, 0 100%);
+  transition: transform 0.3s ease;
+}
+
+.kopp::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10%;
+  height: 11%;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.kopp.lifted {
+  transform: translateY(-62%);
+}
+
+.g-nissen.ask .kopp-slot:active .kopp {
+  filter: brightness(1.2);
+}
+
+/* Fang pepperkakene */
+.g-pepper .g-label {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.kurv {
+  position: absolute;
+  left: 0;
+  top: 0;
+  text-align: center;
+  line-height: 1;
+  will-change: transform;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.4));
+}
+
+.fall {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 40px;
+  text-align: center;
+  font-size: 34px;
+  line-height: 1;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Hold takten */
+.g-takt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  cursor: pointer;
+}
+
+.g-takt .g-label {
+  position: static;
+  text-align: center;
+  font-size: 26px;
+}
+
+.tromme {
+  font-size: min(36vw, 150px);
+  line-height: 1;
+}
+
+.tromme.slag {
+  animation: slag 0.24s ease-out;
+}
+
+.tromme.treff {
+  animation: treff 0.18s ease-out;
+}
+
+.tromme.bom {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.takt-dots {
+  display: flex;
+  gap: 10px;
+}
+
+.takt-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+}
+
+.takt-dot.ok {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+/* Julememory */
+.g-memory {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 58px 14px 14px;
+}
+
+.mem-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: min(360px, 100%, 56vh);
+}
+
+.mem-card {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1.05;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: repeating-linear-gradient(45deg, #1e7a46 0 10px, #1a6b3d 10px 20px);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+  font-size: min(10vw, 44px);
+  cursor: pointer;
+}
+
+.mem-card::before {
+  content: '❄';
+  font-size: 0.7em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.mem-face {
+  display: none;
+}
+
+.mem-card.open {
+  background: #f4f1e8;
+}
+
+.mem-card.open::before {
+  content: none;
+}
+
+.mem-card.open .mem-face {
+  display: block;
+}
+
+.mem-card.match {
+  background: #c9f2d9;
+  box-shadow: 0 0 0 3px var(--green);
+}
+
+@keyframes slag {
+  0% {
+    transform: scale(1.25);
+    filter: drop-shadow(0 0 30px #ffd166);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes treff {
+  0% {
+    transform: scale(0.88);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 /* ------------------------------------------------------------ Storskjerm (TV) */
 
 body.host {
@@ -1815,7 +2085,7 @@ body.idle .kick {
 }
 
 /* Banene fyller plassen mellom overskriften og tickeren: én kolonne opptil
-   8 spillere, ellers to. Høyden (--h) regnes ut i host.js. */
+   10 spillere, ellers to. Høyden (--h) regnes ut i host.js. */
 .lanes {
   list-style: none;
   margin: 0;
@@ -1843,6 +2113,14 @@ body.idle .kick {
   border: 2px solid transparent;
   font-size: calc(var(--h, 8vh) * 0.34);
   transition: background 0.3s, border-color 0.3s;
+}
+
+.lanes.two .lane {
+  grid-template-columns: 2em minmax(0, 7em) 1fr 3.4em 2.6em;
+}
+
+.lanes.two .runner {
+  font-size: 1.5em;
 }
 
 .lane.leader {
@@ -2134,6 +2412,10 @@ body.idle .kick {
   transition: opacity 0.4s;
 }
 
+.controls {
+  flex-wrap: wrap;
+}
+
 .controls .btn {
   font-size: 18px;
   padding: 10px 18px;
@@ -2150,12 +2432,12 @@ body.idle .kick {
   font-weight: 700;
 }
 
-body.idle:not([data-view='lobby']) .controls {
+body.idle:not([data-view='lobby']):not([data-display='dash']) .controls {
   opacity: 0;
   pointer-events: none;
 }
 
-body.idle:not([data-view='lobby']) {
+body.idle:not([data-view='lobby']):not([data-display='dash']) {
   cursor: none;
 }
 
@@ -2201,6 +2483,401 @@ body.idle:not([data-view='lobby']) {
   align-items: center;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Mer på storskjermen: tid igjen, de som er i mål, oppsummering og tilskuer. */
+.race-time.urgent {
+  color: var(--danger);
+  animation: blink 1s infinite;
+}
+
+.lane.done {
+  background: rgba(47, 191, 113, 0.16);
+}
+
+.count-info.big {
+  font-size: 2.2em;
+}
+
+.finish-summary {
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 1.3em;
+  margin: 0.6vh 0 0;
+  text-align: center;
+}
+
+.step-time {
+  font-family: var(--font-num);
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 0.4em;
+}
+
+.taken-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+/* ------------------------------------------------------------ Vertens dashbord */
+
+.host .screen.dash {
+  padding: 2vh 2vw 10vh;
+}
+
+.dash-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.dash-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dash-status {
+  font-weight: 800;
+  font-size: 1.15em;
+  color: var(--muted);
+}
+
+.dash-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.stat {
+  min-width: 7.5em;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.07);
+  text-align: center;
+}
+
+.stat b {
+  display: block;
+  font-family: var(--font-num);
+  font-weight: 800;
+  font-size: 1.8em;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+
+.stat b.urgent {
+  color: var(--danger);
+  animation: blink 1s infinite;
+}
+
+.stat span {
+  font-size: 0.8em;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dash-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dash-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px;
+  background: #13223d;
+  text-align: left;
+  font-size: 0.78em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dash-row td {
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.dash-row.lead {
+  background: rgba(255, 209, 102, 0.1);
+}
+
+.dash-row.s-done {
+  background: rgba(47, 191, 113, 0.12);
+}
+
+.dash-row.s-away {
+  opacity: 0.55;
+}
+
+.d-place {
+  width: 2em;
+  text-align: center;
+  font-family: var(--font-fun);
+  font-size: 1.3em;
+  color: var(--gold);
+}
+
+.d-who {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-items: center;
+  min-width: 9em;
+}
+
+.d-emoji {
+  grid-row: span 2;
+  font-size: 1.8em;
+  line-height: 1;
+}
+
+.d-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  min-width: 0;
+}
+
+.d-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.d-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #66708a;
+}
+
+.d-dot.on {
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+}
+
+.d-status {
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.d-now {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.d-cells {
+  display: grid;
+  grid-template-columns: repeat(10, 1.75em);
+  gap: 3px;
+}
+
+.d-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 1.75em;
+  border-radius: 6px;
+  font-size: 0.9em;
+  background: rgba(255, 255, 255, 0.05);
+  opacity: 0.35;
+}
+
+.d-cell.ok {
+  background: rgba(47, 191, 113, 0.32);
+  opacity: 1;
+}
+
+.d-cell.cur {
+  background: rgba(245, 166, 35, 0.35);
+  outline: 2px solid var(--beer);
+  opacity: 1;
+}
+
+.d-cell i {
+  position: absolute;
+  right: -4px;
+  top: -6px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.62em;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1.35;
+}
+
+.d-ongame,
+.d-time,
+.d-attempts,
+.d-fails {
+  font-family: var(--font-num);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.d-ongame.warn {
+  color: #ffb020;
+}
+
+.d-ongame.alert {
+  color: var(--danger);
+}
+
+.d-kick {
+  width: 2em;
+  height: 2em;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 77, 109, 0.18);
+  color: var(--danger);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.dash-empty {
+  padding: 30px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.dash-hint {
+  margin: 10px 0 0;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+/* På mobil blir hver spiller et kort. */
+@media (max-width: 820px) {
+  body.host {
+    font-size: 14px;
+  }
+
+  .host .screen.dash {
+    padding: 12px max(12px, env(safe-area-inset-left, 0px)) 120px;
+  }
+
+  .stat {
+    min-width: 0;
+    flex: 1 1 40%;
+  }
+
+  .dash-table thead {
+    display: none;
+  }
+
+  .dash-table,
+  .dash-table tbody {
+    display: block;
+  }
+
+  .host .logo.small {
+    font-size: 22px;
+  }
+
+  .dash-row {
+    display: grid;
+    grid-template-columns: 2em repeat(3, minmax(0, 1fr)) auto;
+    gap: 6px 10px;
+    padding: 12px 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .dash-row td {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .dash-row td.d-who {
+    display: grid;
+    grid-column: 2 / 5;
+  }
+
+  .d-place {
+    grid-row: 1 / span 5;
+  }
+
+  .d-act {
+    grid-column: 5;
+    grid-row: 1;
+  }
+
+  .d-now,
+  .d-map,
+  .d-ongame {
+    grid-column: 2 / -1;
+  }
+
+  .d-time {
+    grid-column: 2;
+  }
+
+  .d-attempts {
+    grid-column: 3;
+  }
+
+  .d-fails {
+    grid-column: 4 / -1;
+  }
+
+  .dash-row.s-done .d-ongame,
+  .dash-hint {
+    display: none;
+  }
+
+  .d-ongame::before,
+  .d-time::before,
+  .d-attempts::before,
+  .d-fails::before {
+    content: attr(data-label) ': ';
+    font-family: var(--font);
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .controls {
+    gap: 6px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .controls .btn {
+    font-size: 15px;
+    padding: 8px 12px;
+  }
+
+  .room-tag,
+  .link {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------ Animasjoner */
