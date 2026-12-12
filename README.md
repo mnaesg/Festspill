@@ -157,8 +157,8 @@ tjue) personer er ingen sak.
 2. **Settings → Pages → Build and deployment**: velg **Deploy from a branch**,
    branch `main` og mappe `/ (root)`. Lagre.
 3. Etter et minutt eller to ligger spillet på
-   `https://mnaesg.github.io/festspill/`, og storskjermen på
-   `https://mnaesg.github.io/festspill/host.html`.
+   `https://mnaesg.github.io/Festspill/`, og storskjermen på
+   `https://mnaesg.github.io/Festspill/host.html`.
 
 ### 3. Test med ekte telefoner
 
